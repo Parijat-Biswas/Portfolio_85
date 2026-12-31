@@ -135,19 +135,27 @@ const hill = (x: number, z: number) => {
   return rise * rise * (0.85 * Math.sin(x * 0.38 + z * 0.22 + 0.6) + 0.6 * Math.sin(x * 0.19 - z * 0.46 + 1.4) + 0.35);
 };
 
-/** One person reaching out to touch the trunk. [from, to, radiusFrom, radiusTo] */
-const FIGURE: [Vec, Vec, number, number][] = [
-  [[-1.36, 0.72, 0], [-1.33, 1.16, 0], 0.125, 0.165], // torso
-  [[-1.32, 1.19, 0], [-1.31, 1.28, 0], 0.055, 0.05], // neck
-  [[-1.305, 1.3, 0], [-1.295, 1.49, 0], 0.075, 0.09], // head
-  [[-1.38, 0.74, 0.07], [-1.3, 0.38, 0.08], 0.09, 0.065], // front leg
-  [[-1.3, 0.38, 0.08], [-1.27, 0.02, 0.08], 0.065, 0.045],
-  [[-1.38, 0.74, -0.07], [-1.47, 0.38, -0.08], 0.09, 0.065], // back leg
-  [[-1.47, 0.38, -0.08], [-1.58, 0.04, -0.08], 0.065, 0.045],
-  [[-1.32, 1.12, 0.12], [-0.86, 1.09, 0.13], 0.06, 0.045], // reaching arm
-  [[-0.86, 1.09, 0.13], [-0.3, 1.16, 0.1], 0.045, 0.03],
-  [[-1.35, 1.12, -0.15], [-1.47, 0.86, -0.17], 0.055, 0.045], // resting arm
-  [[-1.47, 0.86, -0.17], [-1.4, 0.62, -0.17], 0.045, 0.035],
+const CLOTH = shade(DUSK, 1.05);
+
+/**
+ * Someone sitting against the trunk with a book open on their knees, facing left.
+ * [from, to, radiusFrom, radiusTo, colour]
+ */
+const READER: [Vec, Vec, number, number, RGB][] = [
+  [[-0.68, 0.2, 0.25], [-0.6, 0.86, 0.25], 0.15, 0.15, shade(PETAL_WHITE, 0.84)], // torso
+  [[-0.62, 1.04, 0.25], [-0.72, 1.24, 0.25], 0.045, 0.045, shade(PETAL_WHITE, 0.8)], // neck
+  [[-0.78, 1.42, 0.25], [-0.83, 1.46, 0.25], 0.165, 0.165, PETAL_WHITE], // bowed head
+  [[-0.78, 0.18, 0.36], [-1.5, 0.74, 0.38], 0.14, 0.11, CLOTH], // near leg
+  [[-1.5, 0.74, 0.38], [-1.76, 0.1, 0.38], 0.105, 0.08, CLOTH],
+  [[-1.74, 0.07, 0.38], [-2.02, 0.07, 0.38], 0.075, 0.065, PETAL_WHITE],
+  [[-0.6, 0.92, 0.46], [-0.86, 0.6, 0.5], 0.085, 0.07, PETAL_WHITE], // near arm
+  [[-0.86, 0.6, 0.5], [-1.22, 0.92, 0.46], 0.065, 0.055, PETAL_WHITE],
+];
+
+/** The open book: two leaves meeting at a spine. [spine, outer edge] */
+const BOOK: [Vec, Vec][] = [
+  [[-1.36, 0.96, 0.3], [-1.74, 1.24, 0.3]],
+  [[-1.36, 0.96, 0.3], [-1.08, 1.32, 0.3]],
 ];
 
 export function createShapes(count: number) {
@@ -168,7 +176,7 @@ export function createShapes(count: number) {
     // Blossom gathers in clumps with their own brightness, and bare gaps between them.
     const clumps = segments.filter((s) => s.depth >= 5 && s.b[1] > 1.75).map((s) => ({ ...s, tone: rnd(), full: rnd() }));
     const twig = pickBy(clumps, (s) => (s.full < 0.25 ? 0.08 : 0.5 + s.full));
-    const bone = pickBy(FIGURE, ([a, b, ra, rb]) => Math.hypot(...add(b, a, -1)) * (ra + rb));
+    const bone = pickBy(READER, ([a, b, ra, rb]) => (Math.hypot(...add(b, a, -1)) + ra + rb) * (ra + rb));
     const put = (i: number, kind: number, p: Vec, size: number, c: RGB, birth = 0) => {
       write(tree, i, [p[0], p[1] + GROUND_Y, p[2]], size, c);
       tree.meta.set([kind, birth, rnd(), Math.min(1, Math.max(0, p[1] / 4.6))], i * 4);
@@ -194,10 +202,10 @@ export function createShapes(count: number) {
         const base = r < 0.56 ? BLOSSOM : r < 0.7 ? mixColor(BLOSSOM, PETAL_WHITE, 0.6) : DEEP_BLOSSOM;
         put(i, KIND.blossom, p, 0.03 + rnd() * 0.026, shade(base, 0.34 + 0.46 * s.tone + 0.3 * Math.min(1, Math.max(0, (p[1] - 1.8) / 2.4))), s.birthB);
         tree.limb[i] = s.limb;
-      } else if (f < 0.64) {
+      } else if (f < 0.622) {
         const s = twig(rnd());
         put(i, KIND.petal, add(s.b, [gauss() * 0.4, 0, gauss() * 0.4]), 0.03 + rnd() * 0.02, mixColor(BLOSSOM, PETAL_WHITE, rnd() * 0.6));
-      } else if (f < 0.93) {
+      } else if (f < 0.905) {
         let x: number;
         let z: number;
         let lift = 1;
@@ -215,9 +223,19 @@ export function createShapes(count: number) {
         }
         put(i, KIND.ground, [x, hill(x, z), z], 0.022 + rnd() * 0.014, shade(mixColor(DUSK, PETAL_WHITE, rnd()), (0.42 + rnd() * 0.4) * lift));
       } else if (f < 0.965) {
-        const [a, b, ra, rb] = bone(rnd());
-        const p = onTube(a, b, ra, rb, rnd(), rnd() * Math.PI * 2);
-        put(i, KIND.figure, p, 0.022, shade(PETAL_WHITE, 0.75 + rnd() * 0.25));
+        if (rnd() < 0.3) {
+          const [spine, edge] = BOOK[Math.floor(rnd() * 2)];
+          const cover = rnd() < 0.4;
+          const p = lerp3(spine, edge, rnd());
+          put(i, KIND.figure, [p[0], p[1] - (cover ? 0.1 + rnd() * 0.03 : rnd() * 0.05), p[2] + (rnd() - 0.5) * 0.45], 0.022, cover ? BLOSSOM : PETAL_WHITE);
+        } else {
+          const [a, b, ra, rb, color] = bone(rnd());
+          // Rounded ends keep the head, knees and elbows from looking cut off.
+          const end = rnd();
+          const ball = unit([gauss(), gauss(), gauss()]);
+          const p = end < 0.2 ? add(a, ball, ra) : end < 0.4 ? add(b, ball, rb) : onTube(a, b, ra, rb, rnd(), rnd() * Math.PI * 2);
+          put(i, KIND.figure, p, 0.022, shade(color, 0.88 + rnd() * 0.12));
+        }
       } else if (f < 0.975) {
         const a = rnd() * Math.PI * 2;
         const y = rnd() * 0.95 + 0.03;
@@ -234,7 +252,9 @@ export function createShapes(count: number) {
         const from: Vec = [Math.cos(u + v * 0.6), v * 0.75, Math.sin(u + v * 0.6)];
         const to: Vec = [Math.cos(u + 1.257 + v), -v * 0.75, Math.sin(u + 1.257 + v)];
         const e = lerp3(from, to, rnd());
-        put(i, KIND.rock, [Math.cos(a) * r + e[0] * size, 0.09 + e[1] * size, Math.sin(a) * r + e[2] * size], 0.024, shade(DUSK, 0.6 + rnd() * 0.5), rnd() * 0.05);
+        // Rocks on the reader's side move across to the other one.
+        const rx = Math.cos(a) * r;
+        put(i, KIND.rock, [(Math.sin(a) > -0.4 ? Math.abs(rx) + 0.15 : rx) + e[0] * size, 0.09 + e[1] * size, Math.sin(a) * r + e[2] * size], 0.024, shade(DUSK, 0.6 + rnd() * 0.5), rnd() * 0.05);
       } else {
         const a = rnd() * Math.PI * 2;
         put(i, KIND.ring, [Math.cos(a) * 1.75, 0.03, Math.sin(a) * 1.75], 0.022, PETAL_WHITE, rnd() * 0.05);

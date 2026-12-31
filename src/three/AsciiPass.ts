@@ -113,7 +113,7 @@ export class AsciiPass {
   setSize(width: number, height: number, ratio: number, narrow: boolean) {
     this.target.setSize(width, height);
     this.material.uniforms.uResolution.value.set(width, height);
-    const cell = narrow ? 5.5 : 7.5;
+    const cell = narrow ? 4.5 : 5.5;
     this.material.uniforms.uCell.value.set(cell * ratio, cell * 1.62 * ratio);
   }
 

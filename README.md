@@ -1,6 +1,6 @@
 # Parijat Biswas: portfolio
 
-A coloured ASCII cherry tree grows out of code, then splits into three branches as you scroll: ECE, AI and CS.
+A coloured ASCII cherry tree grows with someone reading beneath it, then splits into three branches as you scroll: ECE, AI and CS.
 
 ## Run it
 

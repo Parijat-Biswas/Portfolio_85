@@ -38,6 +38,10 @@ export const particleVertex = /* glsl */ `
       p.z += cos(uTime * 0.9 + seed * 60.0) * 0.3 * fall;
       p.w *= uPetals * smoothstep(0.0, 0.06, fall) * (1.0 - smoothstep(0.92, 1.0, fall));
       p.w *= 0.65 + 0.35 * sin(uTime * 3.0 + seed * 90.0);
+    } else if (isKind(3.0)) {
+      // Fewer, dimmer characters on the ground while it's drawn as ASCII.
+      p.w *= 1.0 - uAscii * step(seed, 0.4);
+      c *= 1.0 - 0.4 * uAscii;
     } else if (isKind(6.0) || isKind(7.0)) {
       p.w *= smoothstep(aMeta.y - 0.01, aMeta.y + 0.02, uGrow);
       c = mix(CODE_GREEN * (0.8 + seed * 0.5), c, uWood);
@@ -69,6 +73,15 @@ export const particleVertex = /* glsl */ `
 
     vec4 view = modelViewMatrix * vec4(p.xyz, 1.0);
     gl_Position = projectionMatrix * view;
+
+    // Petals and ground characters clear a space around the reader, so the figure stays legible.
+    if (uAscii > 0.0 && (isKind(2.0) || isKind(3.0))) {
+      vec4 reader = projectionMatrix * modelViewMatrix * vec4(-1.2, GROUND + 0.78, 0.3, 1.0);
+      vec4 edge = projectionMatrix * modelViewMatrix * vec4(-1.2, GROUND + 1.78, 0.3, 1.0);
+      float unitSize = edge.y / edge.w - reader.y / reader.w;
+      vec2 off = (gl_Position.xy / gl_Position.w - reader.xy / reader.w) * vec2(uAspect, 1.0) / unitSize;
+      p.w *= mix(1.0, smoothstep(0.85, 1.25, length(off * vec2(0.85, 1.05))), uAscii);
+    }
 
     // The cursor parts nearby particles; loose petals react the most.
     vec2 screen = gl_Position.xy / gl_Position.w;

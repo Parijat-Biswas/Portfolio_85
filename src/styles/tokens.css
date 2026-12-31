@@ -5,7 +5,6 @@
   --petal: #f7e9ec;
   --dusk: #a88d99;
   --blossom: #f58fb0;
-  --code: #5fbf85;
 
   /* Type scale: each step is 1.333 times the last. Large steps shrink on small screens. */
   --step-0: 1rem;
@@ -18,7 +17,6 @@
 
   --display: 'Doto Variable', 'Courier New', monospace;
   --text: 'Instrument Sans Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --gutter: clamp(1.25rem, 7.5vw, 7.5rem);
   --edge: clamp(1.25rem, 3vw, 3rem);

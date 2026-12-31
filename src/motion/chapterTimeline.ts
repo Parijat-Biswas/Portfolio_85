@@ -46,7 +46,6 @@ const letters = (tl: gsap.core.Timeline, targets: Element[], at: number, length:
 export function heroTimeline(root: Element) {
   const tl = scrubbed(root);
   tl.to(all(root, '[data-exit]'), { yPercent: -60, opacity: 0, duration: 0.4, stagger: 0.05 }, 0.08);
-  tl.to(all(root, '[data-code]'), { opacity: 0, duration: 0.2 }, 0.05);
   return toFullLength(tl);
 }
 

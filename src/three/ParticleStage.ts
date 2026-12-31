@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { poseAt, readJourney } from '../motion/journey';
 import { AsciiPass } from './AsciiPass';
 import { particleFragment, particleVertex, ringFragment, ringVertex } from './particles.glsl';
-import { createShapes, GROUND_Y } from './shapes';
+import { createShapes } from './shapes';
 
 /** Seconds at which each stage of the tree's growth starts and ends. */
 const GROWTH = { grow: [0.5, 3.1], wood: [3, 4.6], bloom: [4.3, 6.2], petals: [5.6, 7] } as const;
@@ -33,7 +33,6 @@ export class ParticleStage {
   private readonly points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly mouse = new THREE.Vector2(9, 9);
   private readonly mouseGoal = new THREE.Vector2(9, 9);
-  private readonly root = new THREE.Vector3();
 
   private frame = 0;
   private last = 0;
@@ -235,12 +234,6 @@ export class ParticleStage {
     this.ring.material.uniforms.uOpacity.value = pose.ring;
     this.ring.position.set((pose.ringX * viewW) / 2, (pose.y * viewH) / 2 + 0.1, -2.2);
     this.ring.scale.setScalar((this.narrow ? fit * pose.zoom * 1.1 : 1.12) * (0.92 + 0.08 * pose.ring));
-
-    // Lets the page place the typed code exactly at the tree's roots.
-    this.root.set(0, GROUND_Y, 0).applyMatrix4(this.group.matrixWorld).project(this.camera);
-    const style = document.documentElement.style;
-    style.setProperty('--root-x', `${((this.root.x + 1) / 2) * this.size.w}px`);
-    style.setProperty('--root-y', `${((1 - this.root.y) / 2) * this.size.h}px`);
 
     const p = this.pass.material.uniforms;
     p.uAscii.value = pose.ascii;
