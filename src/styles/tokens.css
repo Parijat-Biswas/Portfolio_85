@@ -1,0 +1,26 @@
+/* Change the look of the whole page here. The 3D colours are at the top of src/three/shapes.ts. */
+:root {
+  --night: #170d16;
+  --raised: #24151f;
+  --petal: #f7e9ec;
+  --dusk: #a88d99;
+  --blossom: #f58fb0;
+  --code: #5fbf85;
+
+  /* Type scale: each step is 1.333 times the last. Large steps shrink on small screens. */
+  --step-0: 1rem;
+  --step-1: 1.333rem;
+  --step-2: clamp(1.45rem, 1.2rem + 1vw, 1.777rem);
+  --step-3: clamp(1.8rem, 1.3rem + 1.8vw, 2.369rem);
+  --step-4: clamp(2.2rem, 1.4rem + 3vw, 3.157rem);
+  --step-6: clamp(3.3rem, 1rem + 8.6vw, 7.6rem);
+  --step-8: clamp(8rem, 27vw, 24rem);
+
+  --display: 'Doto Variable', 'Courier New', monospace;
+  --text: 'Instrument Sans Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --gutter: clamp(1.25rem, 7.5vw, 7.5rem);
+  --edge: clamp(1.25rem, 3vw, 3rem);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
